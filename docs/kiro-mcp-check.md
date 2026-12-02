@@ -1,6 +1,6 @@
 # Kiro MCP check: USGS MCP server
 
-Run: 2026-12-02T17:37:18.880Z
+Run: 2026-12-02T18:07:26.443Z
 Server: `mcp/usgs-mcp/src/index.mts`, started over stdio by `scripts/mcp-verify.ts` with the MCP SDK client (the same protocol a Kiro MCP config uses, see `.kiro/settings/mcp.json`).
 Tools exposed: `query_mines`, `query_trails`, `get_source_record`, `match_route`, `scan_area`.
 

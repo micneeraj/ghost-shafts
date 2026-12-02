@@ -1,6 +1,6 @@
 # Ghost Shafts: test report
 
-Run date: 2026-12-02 · Machine: Windows 11 Home (10.0.26300) · Node 24.20.0 · npm 11.19.0 · Chromium (Playwright)
+Run date: 2026-12-02 Â· Machine: Windows 11 Home (10.0.26300) Â· Node 24.20.0 Â· npm 11.19.0 Â· Chromium (Playwright)
 
 ## Summary
 
@@ -20,16 +20,16 @@ Inputs: `demo-data/route_A_fast_money.gpx`, `demo-data/route_B_easy_money.gpx`, 
 | --- | --- | --- | --- |
 | Route A matches | exactly 1 feature | 1 feature | Pass |
 | Route A feature | objectid 202224, Mine Shaft, Central City 1972 | objectid 202224, Mine Shaft, Central City 1972 | Pass |
-| Route A distance | 4 m (±1) | 3.51 m (shown as 4 m) | Pass |
-| Route A length | ≈ 1.85 km | 1.845 km (shown as 1.85 km) | Pass |
+| Route A distance | 4 m (Â±1) | 3.51 m (shown as 4 m) | Pass |
+| Route A length | â‰ˆ 1.85 km | 1.845 km (shown as 1.85 km) | Pass |
 | Route B matches | 0 | 0 | Pass |
-| Route B length | ≈ 2.96 km | 2.956 km (shown as 2.96 km) | Pass |
+| Route B length | â‰ˆ 2.96 km | 2.956 km (shown as 2.96 km) | Pass |
 | Same start & finish | true | true (start gap 0 m, finish gap 0 m) | Pass |
 | Area scan: distinct trail names | 14 | 14 | Pass |
-| Area scan: names with ≥1 feature within 50 m | 13 | 13 | Pass |
+| Area scan: names with â‰¥1 feature within 50 m | 13 | 13 | Pass |
 | Easy Money Trail | the clean one (0) | 0 | Pass |
 
-Note on distance display: the engine keeps two decimals (3.51 m). The UI and the sentence show whole metres. The test asserts the acceptance value with the ±1 m tolerance.
+Note on distance display: the engine keeps two decimals (3.51 m). The UI and the sentence show whole metres. The test asserts the acceptance value with the Â±1 m tolerance.
 
 ### Area scan, per trail name (Central City bbox)
 
@@ -58,12 +58,12 @@ Result: the downloaded files match the rebuilt routes (required: start and finis
 
 ## Property-based and unit tests
 
-- **Reversal invariance** (fast-check, 60 random routes): reversing a route gives the same objectids and distances within ±0.5 m.
+- **Reversal invariance** (fast-check, 60 random routes): reversing a route gives the same objectids and distances within Â±0.5 m.
 - **No phantom connector**: a feature placed at the midpoint of the gap between two segments does not match when it is more than 50 m from both (80 random layouts). The same points as one track do match, which shows the test is meaningful.
 - **Dedup**: a feature near two touching segments appears once, at its minimum distance.
 - **Distance sanity**: moving a feature farther from the route never decreases its distance (100 random cases).
 - **GPX parser**: multiple `<trk>` and `<trkseg>` kept separate; invalid input gives readable errors; the downloaded demo files parse to 82 and 193 points.
-- **Severity**: shafts → tier 1, adit → tier 2, prospect pit → tier 3, other → tier 4. Bands: <10 m, 10–25 m, 25–50 m.
+- **Severity**: shafts â†’ tier 1, adit â†’ tier 2, prospect pit â†’ tier 3, other â†’ tier 4. Bands: <10 m, 10â€“25 m, 25â€“50 m.
 - **Fixtures**: every recorded fixture has a `.meta.json` sidecar with the query URL, capture time, and a feature count that matches the file.
 
 ## Browser click-through (Playwright)
@@ -94,7 +94,7 @@ Screenshots: `docs/screenshots/` (01 landing, 02 route check, 03 satellite, 04 c
 - **Historical-map links are only partly verified.** The lookup is tested end to end for objectid 202224 and the sheet URL was checked with HTTP 200. I did not check every sheet link the app can produce. Links are built only from the TNM index's own URLs; a feature with no matching sheet shows the source record only.
 - **Feature popup**: clicking a feature on the map selects it and the detail panel (trace fields and links) updates. I did not add a separate MapLibre popup bubble.
 - **PDF**: *Download PDF* uses the browser's print dialog ("Save as PDF"). The app does not generate a PDF file itself.
-- **Area Scan custom areas** are limited to about 1° across, because the API caps each query.
+- **Area Scan custom areas** are limited to about 1Â° across, because the API caps each query.
 - **Deployment** has not been done: Vercel needs your login (`npx vercel login`, then `npx vercel --prod`).
 - **Vitest config warning**: a harmless Vite notice about the config format in `vitest.config.ts`.
 
@@ -107,3 +107,11 @@ Screenshots: `docs/screenshots/` (01 landing, 02 route check, 03 satellite, 04 c
 - `npm run check:wording`: passes on 53 files. Two banned phrases in UI text were rewritten ("whether it is open", "not a verified site").
 - `npm run fixtures`: counts unchanged today (1,618 mines; 14 trail names). Only the capture timestamps in the `.meta.json` sidecars moved.
 - Lint: zero errors, zero warnings. Build: pass.
+
+## Kiro addition (trail crossings)
+
+- `npm run test`: 49 of 49 pass across 8 files. The 13 new tests are in `tests/alternatives/trail-crossings.test.ts`: acceptance on the real demo GPX pair (Routes A and B cross mid-segment once; the split graph has a node at the crossing, four edges, lengths preserved and coordinates reconstructed), Central City acceptance (Easy Money still returned, Route A risk 1, Summit-only no-network, graph unchanged), the risk-union check, and seven fast-check properties over random real subsets (length ±0.5 m, reconstruction, intersection dedupe, endpoint survival, route preservation, alternative guarantees).
+- Finding, investigated per the data rules: the 14 official Central City trails have **zero mid-segment crossings**; all 29 accepted intersection points are shared endpoints. The rebuilt graph is identical to the old one (36 nodes / 45 edges), so the recorded alternatives are unchanged (Alternative 1, 2.493 km; Alternative 2, 2.955 km) and no new alternative appears. No expected number moved; nothing needed re-acceptance.
+- The splitter itself is exercised on real data via the demo GPX pair (they genuinely cross mid-segment) and by the property tests over subsets that mix the real routes with the real trails.
+- Live verification through the usgs-mcp tools (`scripts/verify-trail-crossings.mts`, results in `docs/trail-crossings-verification.md`): Route A 1 shaft (objectid 202224, 3.51 m), Route B 0, area 13 of 14 trails, Easy Money alternative unchanged, live mines 1618, live trail names 14.
+- `npm run build`: pass. `npm run lint`: zero errors, zero warnings. `npm run check:wording`: passes on 54 files.

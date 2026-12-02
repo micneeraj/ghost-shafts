@@ -1,4 +1,5 @@
 import { pointDistanceMeters, routeLengthMeters } from "./geo";
+import { splitTrailsAtIntersections } from "./split-at-intersections";
 import { matchRoute } from "./match";
 import type { MatchedFeature, MineFeature, Route, Trail, TrackSegment } from "./types";
 
@@ -32,8 +33,24 @@ export interface TrailGraph {
   adj: number[][]; // node -> incident edge ids
 }
 
-/** Builds a graph whose nodes are trail endpoints (snapped within SNAP_M) and whose edges are whole trail paths. */
-export function buildTrailGraph(trails: Trail[], mines: MineFeature[]): TrailGraph {
+/** Options for graph building. `split: false` reproduces the endpoint-only graph (used by tests). */
+export interface BuildGraphOptions {
+  split?: boolean;
+}
+
+/**
+ * Builds a graph whose nodes are trail endpoints and true mid-segment crossings
+ * (snapped within SNAP_M) and whose edges are the split trail pieces. Splitting
+ * happens first (turf lineIntersect, 1 m snapping) so trails that cross away
+ * from their endpoints still connect. With `split: false` the old endpoint-only
+ * graph is built, which tests use to prove that old routes still exist.
+ */
+export function buildTrailGraph(
+  trails: Trail[],
+  mines: MineFeature[],
+  opts: BuildGraphOptions = {},
+): TrailGraph {
+  const pieces = opts.split === false ? trails : splitTrailsAtIntersections(trails);
   const nodes: [number, number][] = [];
   const nodeFor = (p: [number, number]): number => {
     for (let i = 0; i < nodes.length; i++) if (pointDistanceMeters(nodes[i], p) <= SNAP_M) return i;
@@ -41,7 +58,7 @@ export function buildTrailGraph(trails: Trail[], mines: MineFeature[]): TrailGra
     return nodes.length - 1;
   };
   const edges: GraphEdge[] = [];
-  for (const t of trails) {
+  for (const t of pieces) {
     for (const s of t.segments) {
       if (s.coords.length < 2) continue;
       const a = nodeFor(s.coords[0]);

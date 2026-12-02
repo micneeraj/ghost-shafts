@@ -2,7 +2,7 @@
 
 **Old maps remember what trails forget.**
 
-Ghost Shafts checks a hiking or mountain-biking route against the USGS database of mine features digitized from historical topographic maps (1886–2006). It lists each recorded feature within 50 m of the route, ranked by severity, and links every feature to its USGS source record. You can compare two routes side by side, scan every official trail in an area, and share a report.
+Ghost Shafts checks a hiking or mountain-biking route against the USGS database of mine features digitized from historical topographic maps (1886â€“2006). It lists each recorded feature within 50 m of the route, ranked by severity, and links every feature to its USGS source record. You can compare two routes side by side, scan every official trail in an area, and share a report.
 
 Built by Neeraj Kumar.
 
@@ -14,7 +14,7 @@ Built by Neeraj Kumar.
 | **Route Check** | Map with routes in distinct colours and severity-coloured feature markers with distance labels. Map / Satellite toggle. Per-route summary cards, a ranked feature list, and a detail panel with the trace fields and links. |
 | **Compare** | Two routes side by side, *Same start & finish* check (both ends within 30 m), a plain-language difference, and length difference. |
 | **Area Scan** | Central City preset or a drawn rectangle. Shows total official trail names, how many have a recorded feature within 50 m, and a sortable per-trail table. |
-| **Report** | Shareable page with a map snapshot, route summaries, ranked features with source links, method and limits, and data sources with query times. Share via a permalink (geometry in the URL fragment, compressed with lz-string, no database). *Download PDF* uses your browser’s print dialog. |
+| **Report** | Shareable page with a map snapshot, route summaries, ranked features with source links, method and limits, and data sources with query times. Share via a permalink (geometry in the URL fragment, compressed with lz-string, no database). *Download PDF* uses your browserâ€™s print dialog. |
 | **Method & Limits** | The 50 m rule, positional accuracy, condition-unknown wording, what the data excludes, and links to every source. |
 
 Tagline: **Old maps remember what trails forget.**
@@ -34,23 +34,27 @@ Sentence used for every flagged feature:
 
 ## Data sources (no API key)
 
-- **USGS Mine Symbols**: `https://energy.usgs.gov/arcgis/rest/services/Hosted/USMin_Symbols/FeatureServer/0`. Recorded mine, prospect, and adit points with topo name, date, scale, and scan id. Each record’s source page is `…/query?where=objectid=<id>&outFields=*&f=html`.
+- **USGS Mine Symbols**: `https://energy.usgs.gov/arcgis/rest/services/Hosted/USMin_Symbols/FeatureServer/0`. Recorded mine, prospect, and adit points with topo name, date, scale, and scan id. Each recordâ€™s source page is `â€¦/query?where=objectid=<id>&outFields=*&f=html`.
 - **USGS National Map trails**, transportation layer 37: `https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/37`.
-- **USGS TNM Access**, Historical Topographic Maps: `https://tnmaccess.nationalmap.gov/api/v1/products`. Used to find the scanned sheet whose file name contains the record’s scan id. If nothing matches, the app shows the source record only.
-- **Basemaps**: Carto dark (© OpenStreetMap contributors, © CARTO) and Esri World Imagery (context only).
+- **USGS TNM Access**, Historical Topographic Maps: `https://tnmaccess.nationalmap.gov/api/v1/products`. Used to find the scanned sheet whose file name contains the recordâ€™s scan id. If nothing matches, the app shows the source record only.
+- **Basemaps**: Carto dark (Â© OpenStreetMap contributors, Â© CARTO) and Esri World Imagery (context only).
 
-All USGS calls go through the app’s own API routes (`/api/mines`, `/api/trails`, `/api/topo-lookup`). The routes use a 15 s timeout, two retries with backoff, an in-memory LRU cache, and a file cache in development.
+All USGS calls go through the appâ€™s own API routes (`/api/mines`, `/api/trails`, `/api/topo-lookup`). The routes use a 15 s timeout, two retries with backoff, an in-memory LRU cache, and a file cache in development.
 
 ## Built with Kiro
 
-The core app (engine, USGS proxies, six screens, tests) was built before Kiro was used. Kiro was then used to add the following, all committed under `.kiro/` or `mcp/`:
+The core app (engine, USGS proxies, six screens, tests) was built before Kiro was used. Everything below was done with Kiro.
 
-- **Steering** (`.kiro/steering/`): `product.md` (what the app does, the honest-wording rule, limits), `tech.md` (stack, folder layout, commands, code rules), `data-rules.md` (real data only, recorded fixtures with `.meta.json` sidecars, traceability, zero results, credits).
-- **Spec: Safer Alternative** (`.kiro/specs/safer-alternative/`): `requirements.md` in EARS form (REQ-1 to REQ-18), `design.md`, and `tasks.md`, all tasks checked off. The feature itself is in `src/lib/engine/alternatives.ts`, `src/components/alternatives-panel.tsx`, and the Route Check screen. Its tests are in `tests/alternatives/`. Route A gets the Easy Money path (≈2.96 km, 0 features) on the real fixtures.
-- **Map fit fix** (REQ-17): the map refits when the route set, identity or geometry changes, not only when the count changes.
+**Written in Kiro format and then loaded and used in Kiro:**
+
+- **Steering** (`.kiro/steering/`): `product.md` (what the app does, the honest-wording rule, limits), `tech.md` (stack, folder layout, commands, code rules), `data-rules.md` (real data only, recorded fixtures with `.meta.json` sidecars, traceability, zero results, credits). Loaded as steering so every Kiro session follows them.
+- **Spec: Safer Alternative** (`.kiro/specs/safer-alternative/`): `requirements.md` in EARS form (REQ-1 to REQ-18), `design.md`, and `tasks.md`, all tasks done. The feature is in `src/lib/engine/alternatives.ts`, `src/components/alternatives-panel.tsx`, and the Route Check screen; its tests are in `tests/alternatives/`. Route A gets the Easy Money path (≈2.96 km, 0 features) on the real fixtures. The map fit fix (REQ-17: refit on route set, identity or geometry change) came from the same spec.
 - **Hooks** (`.kiro/hooks/`): `engine-tests-on-save` (runs the test suite when engine code or tests change), `wording-on-save` (runs `npm run check:wording` when UI text changes), and `refresh-fixtures` (manual; runs `npm run fixtures` and shows the change in counts).
-- **MCP server** (`mcp/usgs-mcp/`, registered in `.kiro/settings/mcp.json`): tools `query_mines`, `query_trails` (layers 37 and 35), `get_source_record`, `match_route`, and `scan_area` (an extra tool for the per-trail area check). `scripts/mcp-verify.mts` starts it over stdio and re-checks the Central City acceptance numbers. Results are in `docs/kiro-mcp-check.md`.
+- **MCP server** (`mcp/usgs-mcp/`, registered in `.kiro/settings/mcp.json`): tools `query_mines`, `query_trails` (layers 37 and 35), `get_source_record`, `match_route`, and `scan_area`. `scripts/mcp-verify.mts` starts it over stdio and re-checks the Central City acceptance numbers; results are in `docs/kiro-mcp-check.md`.
 
+**Planned, implemented, and verified in Kiro:**
+
+- **Spec: Trail crossings** (`.kiro/specs/trail-crossings/`): the trail graph only connected trails at shared endpoints, so Safer Alternative missed routes where trails cross mid-segment. The spec (EARS requirements, design, tasks) and the whole implementation are Kiro work: `src/lib/engine/split-at-intersections.ts` finds true line intersections with turf `lineIntersect`, snaps within 1 m, and splits trail paths; `buildTrailGraph` rebuilds the graph from the pieces with risk recomputed per edge. Property tests with fast-check (length preserved ±0.5 m, endpoints stay nodes, old routes stay reachable) plus acceptance on the real demo GPX pair are in `tests/alternatives/trail-crossings.test.ts`. The implementation was verified against live USGS data through the usgs-mcp tools (`scripts/verify-trail-crossings.mts`, results in `docs/trail-crossings-verification.md`): Route A still 1 shaft (objectid 202224, ~4 m), Route B 0, area 13 of 14 trails, and the Easy Money alternative unchanged. The Central City trails turn out to have no mid-segment crossings (all 29 junctions are shared endpoints), so no new alternative appears there; the splitter is proven on the real GPX pair. The engine test hooks ran on every save during the work.
 ## Run it locally
 
 Requirements: Node.js LTS (tested on Node 24) and npm.
