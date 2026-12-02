@@ -65,7 +65,7 @@ export default function Page() {
           <h2 className="font-display text-xl">Condition today is unknown</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             A recorded feature is a symbol from a map published between 1886 and 2006. This tool does not know whether
-            it still exists, whether it is open, filled, fenced, or safe. Satellite imagery is shown only as context. It
+            it still exists, whether it can be entered, is filled in, is fenced, or is safe. Satellite imagery is shown only as context. It
             is not verification.
           </p>
         </Card>

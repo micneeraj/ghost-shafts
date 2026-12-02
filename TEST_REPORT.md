@@ -97,3 +97,13 @@ Screenshots: `docs/screenshots/` (01 landing, 02 route check, 03 satellite, 04 c
 - **Area Scan custom areas** are limited to about 1° across, because the API caps each query.
 - **Deployment** has not been done: Vercel needs your login (`npx vercel login`, then `npx vercel --prod`).
 - **Vitest config warning**: a harmless Vite notice about the config format in `vitest.config.ts`.
+
+## Kiro additions (safer alternative, MCP, hooks)
+
+- `npm run test`: 36 of 36 pass across 7 files. The 5 new tests are in `tests/alternatives/`: Route A acceptance (Easy Money-length alternative, 0 features, same ends), a no-network case on a real trail subset, and two property tests on the real trail graph (same ends within 30 m; never more tier 1 features than the original).
+- Route A alternatives on the real fixtures: Alternative 1, 2.493 km, 0 features; Alternative 2, 2.955 km (Easy Money path), 0 features. Both start and finish at the original ends (0 m gap).
+- `npx playwright test`: pass, including a Find alternatives click on Route Check (screenshot `docs/screenshots/09-safer-alternative.png`).
+- MCP verifier (`scripts/mcp-verify.mts`, live USGS data over stdio): 12 of 12 checks pass. Results in `docs/kiro-mcp-check.md`.
+- `npm run check:wording`: passes on 53 files. Two banned phrases in UI text were rewritten ("whether it is open", "not a verified site").
+- `npm run fixtures`: counts unchanged today (1,618 mines; 14 trail names). Only the capture timestamps in the `.meta.json` sidecars moved.
+- Lint: zero errors, zero warnings. Build: pass.

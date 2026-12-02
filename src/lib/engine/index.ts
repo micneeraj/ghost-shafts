@@ -7,3 +7,4 @@ export { sameStartFinish, SAME_ENDS_RADIUS_M } from "./compare";
 export { tierFor, bandFor, TIER_LABEL, BAND_LABEL } from "./severity";
 export { traceSentence, METHOD_RULE } from "./wording";
 export { pointToSegmentsMeters, paddedBBox, routeLengthMeters } from "./geo";
+export * from "./alternatives";

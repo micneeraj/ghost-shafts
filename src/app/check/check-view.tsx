@@ -15,7 +15,19 @@ import { useMatches, routesBBox } from "@/lib/client/use-matches";
 import { loadDemoRoutes } from "@/lib/client/demo";
 import { readGpxFiles } from "@/lib/client/upload";
 import { ROUTE_HEX, TIER_HEX, TIER_RADIUS } from "@/lib/client/colors";
-import { summarizeRoute, sameStartFinish, sortMatches } from "@/lib/engine";
+import {
+  summarizeRoute,
+  sameStartFinish,
+  sortMatches,
+  findAlternatives,
+  paddedBBox,
+  routeLengthMeters,
+  type Alternative,
+  type MineFeature,
+} from "@/lib/engine";
+import type { Route } from "@/lib/engine/types";
+import { AlternativesPanel, type AltState } from "@/components/alternatives-panel";
+import { fetchTrails, type Bbox } from "@/lib/client/use-matches";
 import type { MatchedFeature } from "@/lib/engine/types";
 
 export function CheckView() {
@@ -46,6 +58,21 @@ export function CheckView() {
 
   const visibleRoutes = useMemo(() => routes.filter((r) => !hidden.has(r.id)), [routes, hidden]);
   const { state, retry } = useMatches(routes);
+  const [alt, setAlt] = useState<AltState | null>(null);
+
+  async function findAlt(r: Route, mines: MineFeature[]) {
+    setAlt({ routeId: r.id, status: "loading" });
+    try {
+      const trails = await fetchTrails([paddedBBox(r.segments, 300) as Bbox]);
+      setAlt({ routeId: r.id, status: "done", result: findAlternatives(r, mines, trails) });
+    } catch (e) {
+      setAlt({
+        routeId: r.id,
+        status: "error",
+        message: e instanceof Error ? e.message : "USGS service didn't respond, retry.",
+      });
+    }
+  }
 
   const colorOf = (id: string) =>
     ROUTE_HEX[
@@ -110,8 +137,28 @@ export function CheckView() {
     [visibleRoutes, routes],
   );
 
+  const activeRoute = routes.find((r) => r.id === activeTab);
+  const okMines = state.status === "ok" ? state.mines : null;
+  // Alternatives for the active route are drawn in paper white.
+  const altLines = useMemo(() => {
+    if (!alt || alt.status !== "done" || alt.result.status !== "ok" || alt.routeId !== activeTab) return [];
+    return alt.result.alternatives.map((a: Alternative) => ({
+      id: a.route.id,
+      color: "#ece9e1",
+      width: 3,
+      parts: a.route.segments.map((s) => s.coords),
+    }));
+  }, [alt, activeTab]);
+  const allLines = useMemo(() => [...lines, ...altLines], [lines, altLines]);
+
   const fitBounds = routesBBox(visibleRoutes.length ? visibleRoutes : routes);
-  const fitKey = visibleRoutes.map((r) => r.id).join(",") + "|" + routes.length;
+  // Refit whenever the set, identity or geometry of the routes changes (not just the count).
+  const fitKey =
+    visibleRoutes.map((r) => r.id).join(",") +
+    "|" +
+    routes
+      .map((r) => `${r.id}:${r.segments.length}:${r.segments[0]?.coords.length}:${r.segments[0]?.coords[0]?.join(",")}`)
+      .join("|");
 
   function select(f: MatchedFeature) {
     setSelectedId(f.objectid);
@@ -235,7 +282,7 @@ export function CheckView() {
               ariaLabel="Route map with recorded mine features"
               className="h-[62vh] min-h-[420px] lg:h-[calc(100vh-18rem)]"
               basemap={basemap}
-              lines={lines}
+              lines={allLines}
               points={state.status === "ok" ? points : []}
               onPointClick={(id) => {
                 const f = allMatches.find((m) => m.objectid === id);
@@ -270,6 +317,15 @@ export function CheckView() {
                   <RouteSummaryCard key={r.id} summary={summaries[r.id]} color={colorOf(r.id)} />
                 ))}
 
+                {activeRoute && (
+                  <AlternativesPanel
+                    route={activeRoute}
+                    originalKm={routeLengthMeters(activeRoute.segments) / 1000}
+                    alt={alt}
+                    canSearch={okMines !== null}
+                    onFind={() => okMines && findAlt(activeRoute, okMines)}
+                  />
+                )}
                 <div>
                   <div
                     role="tablist"

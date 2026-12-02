@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Engine and test suite on save",
+  "description": "When engine code or tests change, run the Vitest suite and report failing tests.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["src/lib/engine/**/*.ts", "tests/**/*.ts"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Run `npm run test` in the project root. If any test fails, list each failing test name and its error message. If all pass, reply with one line: the number of tests that passed."
+  }
+}

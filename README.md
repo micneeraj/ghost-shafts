@@ -41,6 +41,16 @@ Sentence used for every flagged feature:
 
 All USGS calls go through the app’s own API routes (`/api/mines`, `/api/trails`, `/api/topo-lookup`). The routes use a 15 s timeout, two retries with backoff, an in-memory LRU cache, and a file cache in development.
 
+## Built with Kiro
+
+The core app (engine, USGS proxies, six screens, tests) was built before Kiro was used. Kiro was then used to add the following, all committed under `.kiro/` or `mcp/`:
+
+- **Steering** (`.kiro/steering/`): `product.md` (what the app does, the honest-wording rule, limits), `tech.md` (stack, folder layout, commands, code rules), `data-rules.md` (real data only, recorded fixtures with `.meta.json` sidecars, traceability, zero results, credits).
+- **Spec: Safer Alternative** (`.kiro/specs/safer-alternative/`): `requirements.md` in EARS form (REQ-1 to REQ-18), `design.md`, and `tasks.md`, all tasks checked off. The feature itself is in `src/lib/engine/alternatives.ts`, `src/components/alternatives-panel.tsx`, and the Route Check screen. Its tests are in `tests/alternatives/`. Route A gets the Easy Money path (≈2.96 km, 0 features) on the real fixtures.
+- **Map fit fix** (REQ-17): the map refits when the route set, identity or geometry changes, not only when the count changes.
+- **Hooks** (`.kiro/hooks/`): `engine-tests-on-save` (runs the test suite when engine code or tests change), `wording-on-save` (runs `npm run check:wording` when UI text changes), and `refresh-fixtures` (manual; runs `npm run fixtures` and shows the change in counts).
+- **MCP server** (`mcp/usgs-mcp/`, registered in `.kiro/settings/mcp.json`): tools `query_mines`, `query_trails` (layers 37 and 35), `get_source_record`, `match_route`, and `scan_area` (an extra tool for the per-trail area check). `scripts/mcp-verify.mts` starts it over stdio and re-checks the Central City acceptance numbers. Results are in `docs/kiro-mcp-check.md`.
+
 ## Run it locally
 
 Requirements: Node.js LTS (tested on Node 24) and npm.
@@ -90,6 +100,7 @@ Both start at the Easy Money / Fast Money junction (39.813243, -105.514773) and 
 
 - `tests/engine/*`: GPX parsing (multiple tracks and segments, no phantom connectors), severity and distance bands, compare and summary logic, and property-based tests with fast-check (reversal invariance, no phantom connector, dedup, distance monotonicity).
 - `tests/acceptance/central-city.test.ts`: real-data acceptance tests against the recorded fixtures in `fixtures/`.
+- `tests/alternatives/`: Safer Alternative acceptance and property tests on the real trail graph.
 - `tests/e2e/screens.spec.ts`: Playwright click-through of all six screens with the demo data, the share link, the honest-wording assertions, and the console-error check.
 
 Results are in [TEST_REPORT.md](TEST_REPORT.md).

@@ -210,7 +210,7 @@ export function ReportView() {
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
             <li>{METHOD_RULE}</li>
             <li>Map positional accuracy: older and smaller-scale maps can be tens of metres off.</li>
-            <li>Condition today is unknown. A recorded feature is a map symbol, not a verified site.</li>
+            <li>Condition today is unknown. A recorded feature is a map symbol, not a site inspection.</li>
             <li>Official trail data excludes informal paths and quarry swimming spots.</li>
           </ul>
           <Link href="/method" className="no-print mt-3 inline-block text-sm text-accent underline underline-offset-4">

@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "usgs-mcp": {
+      "command": "node",
+      "args": ["node_modules/tsx/dist/cli.mjs", "mcp/usgs-mcp/src/index.mts"],
+      "disabled": false,
+      "autoApprove": ["query_mines", "query_trails", "get_source_record", "match_route", "scan_area"]
+    }
+  }
+}

@@ -60,6 +60,23 @@ const trailParams = {
   resultRecordCount: "2000",
 };
 
+// Snapshot the previous recorded counts so the refresh can show what changed.
+function countsOf(file) {
+  try {
+    const feats = JSON.parse(fs.readFileSync(file, "utf8")).features;
+    const byType = {};
+    for (const f of feats) {
+      const t = f.attributes?.ftr_type ?? "trail";
+      byType[t] = (byType[t] ?? 0) + 1;
+    }
+    return { total: feats.length, byType };
+  } catch {
+    return null;
+  }
+}
+const prevMines = countsOf(path.join(outDir, "mines_centralcity_bbox.json"));
+const prevTrails = countsOf(path.join(outDir, "trails_centralcity_bbox.json"));
+
 const captured = new Date().toISOString();
 const mines = await fetchAll(MINES, mineParams);
 fs.writeFileSync(path.join(outDir, "mines_centralcity_bbox.json"), JSON.stringify({ features: mines }, null, 1));
@@ -99,4 +116,21 @@ fs.writeFileSync(
   ),
 );
 
-console.log("mines", mines.length, "trails", trails.length);
+function printDiff(label, before, after) {
+  console.log(`
+${label}: ${before ? before.total : "no previous fixture"} -> ${after.total}`);
+  const types = new Set([...Object.keys(before?.byType ?? {}), ...Object.keys(after.byType)]);
+  for (const t of [...types].sort()) {
+    const a = before?.byType[t] ?? 0;
+    const b2 = after.byType[t] ?? 0;
+    const flag = a === b2 ? "  (unchanged)" : `  ${b2 - a >= 0 ? "+" : ""}${b2 - a}`;
+    console.log(`  ${t.padEnd(16)} ${String(a).padStart(6)} -> ${String(b2).padStart(6)}${flag}`);
+  }
+}
+printDiff("Mine features (USMin_Symbols)", prevMines, countsOf(path.join(outDir, "mines_centralcity_bbox.json")));
+printDiff(
+  "Trail paths (National Map layer 37)",
+  prevTrails,
+  countsOf(path.join(outDir, "trails_centralcity_bbox.json")),
+);
+console.log("\nIf counts changed, the acceptance numbers in TEST_REPORT.md must be re-checked before they are edited.");

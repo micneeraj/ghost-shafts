@@ -45,6 +45,15 @@ test("six screens with the Central City demo", async ({ page }) => {
   await page.waitForTimeout(1200); // let the map fly-to finish
   await page.screenshot({ path: shot("02-route-check.png") });
 
+  // Safer Alternative: Route A should get the Easy Money-length alternative with zero features.
+  await page.getByRole("button", { name: "Find alternatives" }).click();
+  await expect(page.getByText(/Alternative 1 · /).first()).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByText(/Starts 0 m and finishes 0 m/).first()).toBeVisible();
+  await expect(
+    page.getByText("No recorded mine features within 50 m of this route in the USGS dataset.").nth(1),
+  ).toBeVisible();
+  await page.screenshot({ path: shot("09-safer-alternative.png") });
+
   // Zero result is shown as a result on Route B
   await page.getByRole("tab", { name: "Route B" }).click();
   await expect(

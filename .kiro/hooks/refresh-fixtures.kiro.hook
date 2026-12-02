@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "name": "Refresh USGS fixtures",
+  "description": "Manual: re-query USGS for the Central City fixtures and show the change in feature counts.",
+  "version": "1",
+  "when": {
+    "type": "userTriggered"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Run `npm run fixtures`. Show the printed table of mine and trail counts, old to new, with the change. If any count changed, say that the acceptance numbers in TEST_REPORT.md must be re-checked before anything is edited, and do not change expected numbers."
+  }
+}

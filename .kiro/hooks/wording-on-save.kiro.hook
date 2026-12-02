@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Banned wording check on save",
+  "description": "When wording or UI text changes, check that no banned phrases appear in user-facing strings.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["src/lib/engine/wording.ts", "src/**/*.tsx", "src/**/*.ts"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Run `npm run check:wording`. If it reports hits, show each file, line and phrase, and propose the honest replacement from .kiro/steering/product.md. Banned phrases: \"is open\", \"is dangerous\", \"verified\", \"exists today\". Do not edit files without asking."
+  }
+}
