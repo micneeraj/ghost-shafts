@@ -1,26 +1,135 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
+/* Midnight topo palette. Tier colours are data colours: do not reuse them for decoration. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0b0d10;
+  --foreground: #ece9e1;
+  --card: #12161b;
+  --card-foreground: #ece9e1;
+  --popover: #161b21;
+  --popover-foreground: #ece9e1;
+  --primary: #ece9e1;
+  --primary-foreground: #0b0d10;
+  --secondary: #1a2028;
+  --secondary-foreground: #ece9e1;
+  --muted: #161b21;
+  --muted-foreground: #a3acb6;
+  --accent: #2ee6c5;
+  --accent-foreground: #04201b;
+  --border: #262d36;
+  --input: #262d36;
+  --ring: #2ee6c5;
+  --destructive: #ef6b6b;
+  --radius: 0.75rem;
+
+  --tier1: #f5b841; /* amber: shafts */
+  --tier2: #e8793a; /* muted orange: adits */
+  --tier3: #d9c39a; /* sand: prospect pits */
+  --tier4: #8b949e; /* cool grey: everything else */
+  --route-a: #2ee6c5; /* teal */
+  --route-b: #8fb4ff; /* cool blue */
+  --route-c: #c79bff;
+  --route-d: #f2a0c8;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-tier1: var(--tier1);
+  --color-tier2: var(--tier2);
+  --color-tier3: var(--tier3);
+  --color-tier4: var(--tier4);
+  --color-route-a: var(--route-a);
+  --color-route-b: var(--route-b);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display-face);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    background: var(--background);
+  }
+  body {
+    color: var(--foreground);
+    background-color: var(--background);
+    background-image:
+      radial-gradient(ellipse at 15% -10%, rgba(46, 230, 197, 0.07), transparent 45%), url("/contours.svg");
+    background-size: auto, 1100px;
+    background-attachment: fixed;
+    font-family: var(--font-body), system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.font-display {
+  font-family: var(--font-display-face), var(--font-body), system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.ghost-texture {
+  background-image: url("/contours.svg");
+  background-size: 1400px;
+  mask-image: radial-gradient(ellipse at 70% 30%, black 0%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse at 70% 30%, black 0%, transparent 70%);
+  opacity: 0.35;
+}
+
+.maplibregl-ctrl-attrib {
+  background: rgba(11, 13, 16, 0.8) !important;
+  color: #a3acb6 !important;
+}
+.maplibregl-ctrl-attrib a {
+  color: #8fb4ff !important;
+}
+
+@media print {
+  body {
+    background: #fff !important;
+    color: #111 !important;
+    background-image: none !important;
+  }
+  .no-print,
+  header,
+  footer.site-footer,
+  nav {
+    display: none !important;
+  }
+  .print-card {
+    background: #fff !important;
+    color: #111 !important;
+    border: 1px solid #ccc !important;
+    break-inside: avoid;
+  }
+  .print-muted {
+    color: #444 !important;
+  }
 }

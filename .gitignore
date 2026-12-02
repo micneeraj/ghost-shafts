@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# ghost shafts local caches
+.cache/
+
+# test and report output
+test-results/
+playwright-report/
+*.log
+!.env.example

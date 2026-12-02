@@ -1,0 +1,10 @@
+.next
+node_modules
+docs
+fixtures
+demo-data
+public
+test-results
+playwright-report
+.cache
+package-lock.json

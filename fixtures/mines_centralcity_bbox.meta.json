@@ -1,0 +1,18 @@
+{
+  "source": "USGS USMin_Symbols FeatureServer/0",
+  "query_url_base": "https://energy.usgs.gov/arcgis/rest/services/Hosted/USMin_Symbols/FeatureServer/0/query",
+  "params": {
+    "where": "1=1",
+    "geometry": "-105.56,39.76,-105.45,39.84",
+    "geometryType": "esriGeometryEnvelope",
+    "inSR": "4326",
+    "outSR": "4326",
+    "outFields": "objectid,ftr_type,ftr_name,topo_name,topo_date,topo_scale,gda_id,scanid,state,county",
+    "returnGeometry": "true",
+    "resultRecordCount": "2000"
+  },
+  "bbox": "-105.56,39.76,-105.45,39.84",
+  "captured_utc": "2026-12-02T16:56:19.419Z",
+  "feature_count": 1618,
+  "note": "paginated resultOffset, all pages merged"
+}

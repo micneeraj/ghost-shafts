@@ -1,0 +1,18 @@
+{
+  "source": "USGS National Map transportation MapServer/37 (Trails)",
+  "query_url_base": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/37/query",
+  "params": {
+    "where": "1=1",
+    "geometry": "-105.56,39.76,-105.45,39.84",
+    "geometryType": "esriGeometryEnvelope",
+    "inSR": "4326",
+    "outSR": "4326",
+    "outFields": "*",
+    "returnGeometry": "true",
+    "resultRecordCount": "2000"
+  },
+  "bbox": "-105.56,39.76,-105.45,39.84",
+  "captured_utc": "2026-12-02T16:56:19.419Z",
+  "feature_count": 45,
+  "note": "paginated resultOffset, all pages merged"
+}
