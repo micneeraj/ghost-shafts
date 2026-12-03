@@ -2,7 +2,7 @@
 
 **Old maps remember what trails forget.**
 
-Ghost Shafts checks a hiking or mountain-biking route against the USGS database of mine features digitized from historical topographic maps (1886â€“2006). It lists each recorded feature within 50 m of the route, ranked by severity, and links every feature to its USGS source record. You can compare two routes side by side, scan every official trail in an area, and share a report.
+Ghost Shafts checks a hiking or mountain-biking route against the USGS database of mine features digitized from historical topographic maps (1886–2006). It lists each recorded feature within 50 m of the route, ranked by severity, and links every feature to its USGS source record. You can compare two routes side by side, scan every official trail in an area, and share a report.
 
 Built by Neeraj Kumar.
 
@@ -14,7 +14,7 @@ Built by Neeraj Kumar.
 | **Route Check** | Map with routes in distinct colours and severity-coloured feature markers with distance labels. Map / Satellite toggle. Per-route summary cards, a ranked feature list, and a detail panel with the trace fields and links. |
 | **Compare** | Two routes side by side, *Same start & finish* check (both ends within 30 m), a plain-language difference, and length difference. |
 | **Area Scan** | Central City preset or a drawn rectangle. Shows total official trail names, how many have a recorded feature within 50 m, and a sortable per-trail table. |
-| **Report** | Shareable page with a map snapshot, route summaries, ranked features with source links, method and limits, and data sources with query times. Share via a permalink (geometry in the URL fragment, compressed with lz-string, no database). *Download PDF* uses your browserâ€™s print dialog. |
+| **Report** | Shareable page with a map snapshot, route summaries, ranked features with source links, method and limits, and data sources with query times. Share via a permalink (geometry in the URL fragment, compressed with lz-string, no database). *Download PDF* uses your browser’s print dialog. |
 | **Method & Limits** | The 50 m rule, positional accuracy, condition-unknown wording, what the data excludes, and links to every source. |
 
 Tagline: **Old maps remember what trails forget.**
@@ -34,12 +34,12 @@ Sentence used for every flagged feature:
 
 ## Data sources (no API key)
 
-- **USGS Mine Symbols**: `https://energy.usgs.gov/arcgis/rest/services/Hosted/USMin_Symbols/FeatureServer/0`. Recorded mine, prospect, and adit points with topo name, date, scale, and scan id. Each recordâ€™s source page is `â€¦/query?where=objectid=<id>&outFields=*&f=html`.
+- **USGS Mine Symbols**: `https://energy.usgs.gov/arcgis/rest/services/Hosted/USMin_Symbols/FeatureServer/0`. Recorded mine, prospect, and adit points with topo name, date, scale, and scan id. Each record’s source page is `…/query?where=objectid=<id>&outFields=*&f=html`.
 - **USGS National Map trails**, transportation layer 37: `https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/37`.
-- **USGS TNM Access**, Historical Topographic Maps: `https://tnmaccess.nationalmap.gov/api/v1/products`. Used to find the scanned sheet whose file name contains the recordâ€™s scan id. If nothing matches, the app shows the source record only.
-- **Basemaps**: Carto dark (Â© OpenStreetMap contributors, Â© CARTO) and Esri World Imagery (context only).
+- **USGS TNM Access**, Historical Topographic Maps: `https://tnmaccess.nationalmap.gov/api/v1/products`. Used to find the scanned sheet whose file name contains the record’s scan id. If nothing matches, the app shows the source record only.
+- **Basemaps**: Carto dark (© OpenStreetMap contributors, © CARTO) and Esri World Imagery (context only).
 
-All USGS calls go through the appâ€™s own API routes (`/api/mines`, `/api/trails`, `/api/topo-lookup`). The routes use a 15 s timeout, two retries with backoff, an in-memory LRU cache, and a file cache in development.
+All USGS calls go through the app’s own API routes (`/api/mines`, `/api/trails`, `/api/topo-lookup`). The routes use a 15 s timeout, two retries with backoff, an in-memory LRU cache, and a file cache in development.
 
 ## Built with Kiro
 
