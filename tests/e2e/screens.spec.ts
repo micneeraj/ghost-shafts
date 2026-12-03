@@ -18,6 +18,8 @@ test("six screens with the Central City demo", async ({ page }) => {
   // 1. Landing
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /Old maps remember what trails forget/ })).toBeVisible();
+  // Wait for the hero's entrance animation so the full-page screenshot is not captured mid-fade.
+  await expect(page.getByText("Upload a GPX route and see every USGS-recorded mine feature")).toHaveCSS("opacity", "1");
   await page.screenshot({ path: shot("01-landing.png"), fullPage: true });
 
   // 2. Route Check (demo)

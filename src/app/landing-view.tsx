@@ -55,35 +55,27 @@ export function LandingView() {
         <div className="ghost-texture pointer-events-none absolute inset-0" aria-hidden="true" />
         <div className="relative mx-auto grid max-w-6xl gap-10 px-5 pb-16 pt-16 md:grid-cols-[1.15fr_1fr] md:items-center md:min-h-[85svh] md:pt-24">
           <div>
-            <motion.p {...fade(0)} className="text-xs uppercase tracking-[0.25em] text-tier1">
-              USGS historical mine records · United States
-            </motion.p>
-            <motion.h1 {...fade(0.08)} className="font-display mt-4 text-5xl leading-[1.02] sm:text-6xl">
+            <motion.h1 {...fade(0.08)} className="font-display text-5xl leading-[1.02] sm:text-6xl">
               Old maps remember what trails forget.
             </motion.h1>
             <motion.p {...fade(0.16)} className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground">
-              Upload a GPX route. Ghost Shafts checks it against USGS mine features digitized from historical
-              topographic maps (1886–2006) and lists each recorded point within 50 m of your trail, with the sheet it
-              came from.
+              Upload a GPX route and see every USGS-recorded mine feature within 50 m, with the 1886–2006 map it came
+              from.
             </motion.p>
             <motion.div {...fade(0.24)} className="mt-8 flex flex-wrap items-center gap-3">
               <Button size="lg" onClick={tryDemo} disabled={busy} className="h-11 px-5 text-base">
                 {busy ? "Loading demo…" : "Compare the Central City routes"}
               </Button>
               <a
-                href="/method"
-                className="text-sm text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground"
+                href="#upload"
+                className="inline-flex h-11 items-center rounded-lg border border-border px-5 text-base hover:bg-secondary"
               >
-                What this can and can’t tell you
+                Upload a GPX route
               </a>
             </motion.div>
-            <motion.p {...fade(0.3)} className="mt-6 max-w-xl text-sm text-muted-foreground">
-              The demo loads two real routes from Central City, Colorado. Route A follows the Fast Money and Hard Money
-              trails and has one recorded mine shaft within 50 m. Route B follows the Easy Money trail and has none.
-            </motion.p>
           </div>
 
-          <motion.div {...fade(0.2)} className="flex flex-col gap-4">
+          <motion.div {...fade(0.2)} id="upload" className="flex flex-col gap-4">
             <label
               htmlFor="gpx-input"
               onDragOver={(e) => {
@@ -167,6 +159,18 @@ export function LandingView() {
             </div>
           ))}
         </div>
+        <p className="mt-6 max-w-xl text-sm text-muted-foreground">
+          The demo loads two real routes from Central City, Colorado. Route A follows the Fast Money and Hard Money
+          trails and has one recorded mine shaft within 50 m. Route B follows the Easy Money trail and has none.
+        </p>
+        <p className="mt-3 text-sm">
+          <a
+            href="/method"
+            className="text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground"
+          >
+            What this can and can’t tell you
+          </a>
+        </p>
         <p className="mt-6 text-xs text-muted-foreground">
           Max file size {Math.round(MAX_FILE_BYTES / 1048576)} MB per GPX.
         </p>

@@ -48,3 +48,6 @@ test-results/
 playwright-report/
 *.log
 !.env.example
+
+# Hallmark sloplint render output
+/.hallmark/
