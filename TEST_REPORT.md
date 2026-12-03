@@ -125,6 +125,12 @@ The full-page captures show the sticky site header over the map at the top of th
 - Trail-crossing verification through the usgs-mcp tools (`scripts/verify-trail-crossings.mts`, results in `docs/trail-crossings-verification.md`): Route A 1 shaft (objectid 202224, 3.51 m), Route B 0, area 13 of 14 trails, Easy Money alternative unchanged.
 - MCP verifier (`scripts/mcp-verify.mts`, live USGS data over stdio): 12 of 12 checks pass. Results in `docs/kiro-mcp-check.md`.
 
+## Bug caught by property testing
+
+- **What happened.** During the trail-crossings work in Kiro, property testing showed that consecutive GPS vertices about 0.14 m apart were being collapsed by a 0.5 m "duplicate boundary" tolerance in the splitter. The Kiro session's own test output reports `min consecutive distance: 0.140`, and its final summary records the fix: boundary duplicates are now exact-equality matches only (`src/lib/engine/split-at-intersections.ts`, `emit`).
+- **Guard.** The reconstruction property test (`tests/alternatives/trail-crossings.test.ts`, "the split pieces reconstruct the original route coordinates", and P2) checks that the split pieces rebuild every original vertex on the real Central City trails and demo GPX pair. To confirm it guards the bug, the 0.5 m tolerance was reintroduced temporarily: seven real-data tests failed, including the reconstruction test. The fixed code was then restored.
+- **Limit.** No vertex pair at 0.13–0.15 m exists in the recorded trail fixtures or the demo GPX files (the closest real pair is 0.112 m, Chase Gulch Road). The guard therefore works on real data in general, not on a fixture that holds a 0.14 m pair.
+
 ## Known gaps and deviations
 
 - **Historical-map links are only partly verified.** The lookup is tested end to end for objectid 202224, and that sheet URL was checked with HTTP 200. Other sheet links the app can produce were not checked one by one. Links are built only from the TNM index's own URLs; a feature with no matching sheet shows the source record only.
