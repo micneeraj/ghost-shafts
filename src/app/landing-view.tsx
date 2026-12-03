@@ -53,7 +53,7 @@ export function LandingView() {
       {/* Hero */}
       <section className="relative overflow-hidden">
         <div className="ghost-texture pointer-events-none absolute inset-0" aria-hidden="true" />
-        <div className="relative mx-auto grid max-w-6xl gap-10 px-5 pb-16 pt-16 md:grid-cols-[1.15fr_1fr] md:pt-24">
+        <div className="relative mx-auto grid max-w-6xl gap-10 px-5 pb-16 pt-16 md:grid-cols-[1.15fr_1fr] md:items-center md:min-h-[85svh] md:pt-24">
           <div>
             <motion.p {...fade(0)} className="text-xs uppercase tracking-[0.25em] text-tier1">
               USGS historical mine records · United States
@@ -96,7 +96,7 @@ export function LandingView() {
                 setDragOver(false);
                 handleFiles(e.dataTransfer.files);
               }}
-              className={`group flex min-h-[280px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center transition-colors ${dragOver ? "border-accent bg-accent/10" : "border-border bg-card/60 hover:border-foreground/30"}`}
+              className={`group flex min-h-[280px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring ${dragOver ? "border-accent bg-accent/10" : "border-border bg-card/60 hover:border-foreground/30"}`}
             >
               <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true" className="mb-4">
                 <circle

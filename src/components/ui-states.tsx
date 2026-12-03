@@ -47,14 +47,14 @@ export function EmptyRoutes() {
       <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
         Load the Central City demo or drop one or more GPX files on the home page.
       </p>
-      <div className="mt-5 flex justify-center gap-3">
+      <div className="mt-5 flex flex-wrap justify-center gap-3">
         <Link
           href="/check?demo=1"
-          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+          className="whitespace-nowrap rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
         >
           Try the Central City demo
         </Link>
-        <Link href="/" className="rounded-md border border-border px-4 py-2 text-sm hover:bg-secondary">
+        <Link href="/" className="whitespace-nowrap rounded-md border border-border px-4 py-2 text-sm hover:bg-secondary">
           Upload GPX
         </Link>
       </div>
