@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRoutes } from "@/components/providers/routes-provider";
-import { GlMap } from "@/components/map/gl-map";
+import { MapSurface } from "@/components/map/map-surface";
 import { RouteSummaryCard } from "@/components/route-summary-card";
 import { EmptyRoutes, ErrorBlock, LoadingBlock, ZeroResult } from "@/components/ui-states";
 import { TierDot } from "@/components/tier";
@@ -11,7 +11,17 @@ import { Card } from "@/components/ui/card";
 import { decodeRoutes, readPayloadFromHash } from "@/lib/client/share";
 import { useMatches, routesBBox } from "@/lib/client/use-matches";
 import { ROUTE_HEX, TIER_HEX, TIER_RADIUS } from "@/lib/client/colors";
-import { BAND_LABEL, TIER_LABEL, summarizeRoute, traceSentence, METHOD_RULE } from "@/lib/engine";
+import {
+  BAND_LABEL,
+  TIER_LABEL,
+  comparisonHeadline,
+  sameStartFinish,
+  summarizeRoute,
+  traceSentence,
+  METHOD_RULE,
+  type HeadlineFeature,
+  type RouteSide,
+} from "@/lib/engine";
 import { MINE_RECORD_HTML } from "@/lib/usgs/urls";
 import Link from "next/link";
 import type { Route } from "@/lib/engine/types";
@@ -21,6 +31,7 @@ export function ReportView() {
   const [fromLink, setFromLink] = useState<Route[] | null>(null);
   const [linkBroken, setLinkBroken] = useState(false);
   const [hashChecked, setHashChecked] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   /* Reading the share link is an external-system read, so it must run after mount. */
   /* eslint-disable react-hooks/set-state-in-effect */
@@ -68,13 +79,69 @@ export function ReportView() {
   const bb = routesBBox(active);
   const fetchedAt = state.status === "ok" ? new Date(state.fetchedAt).toLocaleString() : null;
 
+  // The comparison headline, rebuilt from the re-queried engine output.
+  let headline: { headline: string; support: string } | null = null;
+  if (state.status === "ok" && active.length >= 2) {
+    const side = (r: Route): RouteSide => {
+      const matches = state.byRoute[r.id] ?? [];
+      const tier1 = matches.filter((m) => m.tier === 1);
+      const nearest = tier1[0] ?? null;
+      const hf: HeadlineFeature | null = nearest
+        ? {
+            objectid: nearest.objectid,
+            ftr_type: nearest.ftr_type,
+            topo_name: nearest.topo_name,
+            topo_date: nearest.topo_date,
+            topo_scale: nearest.topo_scale,
+            distanceM: nearest.distanceM,
+          }
+        : null;
+      return {
+        name: r.name,
+        lengthKm: summarizeRoute(r, matches).lengthKm,
+        total: matches.length,
+        tier1Count: tier1.length,
+        nearest: hf,
+      };
+    };
+    const [a, b] = active.slice(0, 2);
+    headline = comparisonHeadline({ sameEnds: sameStartFinish(a, b).same, a: side(a), b: side(b) });
+  }
+
+  async function copyLink() {
+    const url = window.location.href;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      // Clipboard API unavailable: copy from a temporary, selected textarea.
+      const ta = document.createElement("textarea");
+      ta.value = url;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      if (ok) {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2500);
+      }
+    }
+  }
+
   return (
     <div className="mx-auto max-w-6xl px-5 py-8">
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Shareable report</p>
         <div className="flex gap-2">
+          <Button variant="outline" size="sm" onClick={copyLink} data-testid="copy-link">
+            {copied ? "Link copied" : "Copy link"}
+          </Button>
           <Button variant="outline" size="sm" onClick={() => window.print()}>
-            Download PDF
+            Print / Save PDF
           </Button>
           <Link
             href="/check"
@@ -85,12 +152,20 @@ export function ReportView() {
         </div>
       </div>
       <p className="no-print mt-1 text-xs text-muted-foreground">
-        PDF uses your browser’s print dialog: choose “Save as PDF”.
+        The link holds the routes in the URL itself. PDF uses your browser’s print dialog: choose “Save as PDF”.
       </p>
 
       <h1 className="font-display mt-4 text-3xl sm:text-4xl">
         {active.map((r) => r.name.split("·")[0].trim()).join(" vs ")}
       </h1>
+      {headline && (
+        <div className="print-card mt-3 rounded-xl border border-border bg-card/80 p-5">
+          <p className="font-display text-xl leading-snug" data-testid="report-headline">
+            {headline.headline}
+          </p>
+          <p className="mt-2 text-sm text-muted-foreground">{headline.support}</p>
+        </div>
+      )}
       <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
         {active.map((r) => r.name).join(" · ")}. Recorded USGS map features within 50 m. Distance is to the recorded map
         point. Condition today is unknown.
@@ -98,7 +173,7 @@ export function ReportView() {
 
       <section className="mt-6 grid gap-6 md:grid-cols-[1.2fr_1fr]">
         <div>
-          <GlMap
+          <MapSurface
             ariaLabel="Report map of routes and recorded features"
             className="h-[360px]"
             basemap="map"
@@ -190,9 +265,9 @@ export function ReportView() {
                         href={MINE_RECORD_HTML(f.objectid)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="no-print mt-3 inline-block text-sm text-accent underline underline-offset-4"
+                        className="mt-3 inline-block text-sm text-accent underline underline-offset-4"
                       >
-                        View USGS source record ↗
+                        View USGS source record
                       </a>
                     </li>
                   ))}
@@ -219,14 +294,30 @@ export function ReportView() {
         </Card>
         <Card className="print-card p-5">
           <h2 className="font-display text-lg">Data sources</h2>
-          <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-            <li>USGS Mine Symbols (USMin_Symbols FeatureServer/0){fetchedAt && `, queried ${fetchedAt}`}.</li>
-            <li>USGS National Map trails, transportation layer 37 (for Area Scan).</li>
-            <li>USGS Historical Topographic Maps via TNM Access (scanned sheets, when matched).</li>
-            <li>Basemap: Carto dark (OpenStreetMap contributors). Satellite: Esri World Imagery, context only.</li>
-          </ul>
+          <dl className="mt-3 space-y-2 text-sm">
+            <div>
+              <dt className="text-muted-foreground">Data check</dt>
+              <dd data-testid="data-check-date">
+                {fetchedAt ? `USGS mine data queried ${fetchedAt}` : "USGS query time unavailable."}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Mine features</dt>
+              <dd>USGS Mine Symbols (USMin_Symbols FeatureServer/0).</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Scanned maps</dt>
+              <dd>USGS Historical Topographic Maps via TNM Access.</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Basemap</dt>
+              <dd>Carto dark (OpenStreetMap contributors). Satellite: Esri World Imagery, context only.</dd>
+            </div>
+          </dl>
         </Card>
       </section>
+
+      <p className="mt-10 border-t border-border/70 pt-6 font-display text-base">Built by Neeraj Kumar</p>
     </div>
   );
 }

@@ -55,6 +55,8 @@ The core app (engine, USGS proxies, six screens, tests) was built before Kiro wa
 **Planned, implemented, and verified in Kiro:**
 
 - **Spec: Trail crossings** (`.kiro/specs/trail-crossings/`): the trail graph only connected trails at shared endpoints, so Safer Alternative missed routes where trails cross mid-segment. The spec (EARS requirements, design, tasks) and the whole implementation are Kiro work: `src/lib/engine/split-at-intersections.ts` finds true line intersections with turf `lineIntersect`, snaps within 1 m, and splits trail paths; `buildTrailGraph` rebuilds the graph from the pieces with risk recomputed per edge. Property tests with fast-check (length preserved ±0.5 m, endpoints stay nodes, old routes stay reachable) plus acceptance on the real demo GPX pair are in `tests/alternatives/trail-crossings.test.ts`. The implementation was verified against live USGS data through the usgs-mcp tools (`scripts/verify-trail-crossings.mts`, results in `docs/trail-crossings-verification.md`): Route A still 1 shaft (objectid 202224, ~4 m), Route B 0, area 13 of 14 trails, and the Easy Money alternative unchanged. The Central City trails turn out to have no mid-segment crossings (all 29 junctions are shared endpoints), so no new alternative appears there; the splitter is proven on the real GPX pair. The engine test hooks ran on every save during the work.
+- The judge-journey spec (requirements, design, tasks) and most of its implementation were done in Kiro; the Kiro free-tier credits ran out before the final lint fixes and end-to-end tests, which were completed outside Kiro.
+
 ## Run it locally
 
 Requirements: Node.js LTS (tested on Node 24) and npm.

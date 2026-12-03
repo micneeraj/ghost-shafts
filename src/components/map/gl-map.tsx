@@ -11,6 +11,7 @@ import {
   type StyleSpecification,
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import type { Evidence } from "./evidence";
 
 // Next bundles MapLibre, so its worker cannot be found next to the bundle. Serve it from /public.
 mlConfig.WORKER_URL = "/maplibre-gl-worker.mjs";
@@ -50,6 +51,10 @@ export interface GlMapProps {
   onBoxDrawn?: (bbox: [number, number, number, number]) => void;
   className?: string;
   ariaLabel: string;
+  /** Inspectable evidence line: recorded point to nearest route point. */
+  evidence?: Evidence | null;
+  /** Called when the GL context fails to initialize; the surface falls back to SVG. */
+  onInitError?: () => void;
 }
 
 const DARK_STYLE = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
@@ -92,6 +97,25 @@ function pointFC(points: MapPoint[]): GeoJSON.FeatureCollection {
   };
 }
 
+function evidenceFC(ev: Evidence | null | undefined): GeoJSON.FeatureCollection {
+  if (!ev) return EMPTY_FC;
+  return {
+    type: "FeatureCollection",
+    features: [
+      {
+        type: "Feature",
+        properties: { kind: "line" },
+        geometry: { type: "LineString", coordinates: [ev.point, ev.target] },
+      },
+      {
+        type: "Feature",
+        properties: { kind: "point" },
+        geometry: { type: "Point", coordinates: ev.point },
+      },
+    ],
+  };
+}
+
 export function GlMap(props: GlMapProps) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibreMap | null>(null);
@@ -99,6 +123,7 @@ export function GlMap(props: GlMapProps) {
   const latest = useRef(props);
   latest.current = props;
   const labelMarkers = useRef<Marker[]>([]);
+  const evidenceMarker = useRef<Marker | null>(null);
   const boxStart = useRef<LngLat | null>(null);
 
   // Keep the canvas in step with its container (layout settles after mount).
@@ -113,16 +138,38 @@ export function GlMap(props: GlMapProps) {
   // Create the map once.
   useEffect(() => {
     if (!el.current) return;
-    const m = new MapLibreMap({
-      container: el.current,
-      style: latest.current.basemap === "satellite" ? SATELLITE_STYLE : DARK_STYLE,
-      center: [-105.515, 39.8125],
-      zoom: 13,
-      attributionControl: { compact: true },
-      cooperativeGestures: false,
-    });
+    const m = (() => {
+      try {
+        return new MapLibreMap({
+          container: el.current,
+          style: latest.current.basemap === "satellite" ? SATELLITE_STYLE : DARK_STYLE,
+          center: [-105.515, 39.8125],
+          zoom: 13,
+          attributionControl: { compact: true },
+          cooperativeGestures: false,
+        });
+      } catch {
+        // WebGL2 context creation failed: tell the surface to fall back to SVG.
+        latest.current.onInitError?.();
+        return null;
+      }
+    })();
+    if (!m) return;
     m.addControl(new NavigationControl({ showCompass: false }), "top-right");
     map.current = m;
+
+    // A GL error before load means the renderer is unusable in this browser.
+    m.on("error", () => {
+      if (!loaded.current && map.current === m) {
+        try {
+          m.remove();
+        } catch {
+          /* already gone */
+        }
+        map.current = null;
+        latest.current.onInitError?.();
+      }
+    });
 
     m.on("load", () => {
       loaded.current = true;
@@ -156,6 +203,27 @@ export function GlMap(props: GlMapProps) {
           "circle-stroke-width": ["case", ["==", ["get", "selected"], 1], 3, 1.5],
         },
       });
+      m.addSource("evidence", { type: "geojson", data: EMPTY_FC });
+      m.addLayer({
+        id: "evidence-line",
+        type: "line",
+        source: "evidence",
+        filter: ["==", ["get", "kind"], "line"],
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-color": "#f5b841", "line-width": 2.5, "line-dasharray": [3, 2] },
+      });
+      m.addLayer({
+        id: "evidence-point",
+        type: "circle",
+        source: "evidence",
+        filter: ["==", ["get", "kind"], "point"],
+        paint: {
+          "circle-radius": 5,
+          "circle-color": "#f5b841",
+          "circle-stroke-color": "#0b0d10",
+          "circle-stroke-width": 1.5,
+        },
+      });
       m.on("click", "points", (e) => {
         const id = e.features?.[0]?.properties?.id;
         if (id != null) latest.current.onPointClick?.(Number(id));
@@ -168,6 +236,8 @@ export function GlMap(props: GlMapProps) {
 
     return () => {
       labelMarkers.current.forEach((mk) => mk.remove());
+      evidenceMarker.current?.remove();
+      evidenceMarker.current = null;
       m.remove();
       map.current = null;
       loaded.current = false;
@@ -227,6 +297,29 @@ export function GlMap(props: GlMapProps) {
         },
       });
     }
+    if (!m.getSource("evidence")) {
+      m.addSource("evidence", { type: "geojson", data: EMPTY_FC });
+      m.addLayer({
+        id: "evidence-line",
+        type: "line",
+        source: "evidence",
+        filter: ["==", ["get", "kind"], "line"],
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-color": "#f5b841", "line-width": 2.5, "line-dasharray": [3, 2] },
+      });
+      m.addLayer({
+        id: "evidence-point",
+        type: "circle",
+        source: "evidence",
+        filter: ["==", ["get", "kind"], "point"],
+        paint: {
+          "circle-radius": 5,
+          "circle-color": "#f5b841",
+          "circle-stroke-color": "#0b0d10",
+          "circle-stroke-width": 1.5,
+        },
+      });
+    }
     syncData();
   }
 
@@ -236,6 +329,8 @@ export function GlMap(props: GlMapProps) {
     const p = latest.current;
     (m.getSource("lines") as GeoJSONSource | undefined)?.setData(lineFC(p.lines));
     (m.getSource("points") as GeoJSONSource | undefined)?.setData(pointFC(p.points));
+    (m.getSource("evidence") as GeoJSONSource | undefined)?.setData(evidenceFC(p.evidence));
+
     labelMarkers.current.forEach((mk) => mk.remove());
     labelMarkers.current = p.points
       .filter((pt) => pt.label)
@@ -246,6 +341,20 @@ export function GlMap(props: GlMapProps) {
         node.textContent = pt.label ?? "";
         return new Marker({ element: node, anchor: "left", offset: [10, 0] }).setLngLat([pt.lon, pt.lat]).addTo(m);
       });
+
+    evidenceMarker.current?.remove();
+    evidenceMarker.current = null;
+    if (p.evidence) {
+      const ev = p.evidence;
+      const mid: [number, number] = [(ev.point[0] + ev.target[0]) / 2, (ev.point[1] + ev.target[1]) / 2];
+      const node = document.createElement("div");
+      node.className =
+        "pointer-events-none rounded bg-[#0b0d10]/90 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-[#f5b841] ring-1 ring-white/10";
+      node.textContent = ev.label;
+      evidenceMarker.current = new Marker({ element: node, anchor: "bottom", offset: [0, 4] })
+        .setLngLat(mid)
+        .addTo(m);
+    }
   }
 
   function fit() {
@@ -266,7 +375,7 @@ export function GlMap(props: GlMapProps) {
   // Redraw when data changes.
   useEffect(() => {
     syncData();
-  }, [props.lines, props.points]);
+  }, [props.lines, props.points, props.evidence]);
 
   // Refit when the requested key changes.
   useEffect(() => {

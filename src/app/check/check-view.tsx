@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { useRoutes } from "@/components/providers/routes-provider";
-import { GlMap, type Basemap } from "@/components/map/gl-map";
+import { MapSurface, type Basemap } from "@/components/map/map-surface";
 import { FeatureDetail } from "@/components/feature-detail";
 import { FeatureList } from "@/components/feature-list";
 import { RouteSummaryCard } from "@/components/route-summary-card";
@@ -28,6 +28,8 @@ import {
 import type { Route } from "@/lib/engine/types";
 import { AlternativesPanel, type AltState } from "@/components/alternatives-panel";
 import { fetchTrails, type Bbox } from "@/lib/client/use-matches";
+import { nearestPointOnSegments } from "@/lib/engine/geo";
+import type { Evidence } from "@/components/map/evidence";
 import type { MatchedFeature } from "@/lib/engine/types";
 
 export function CheckView() {
@@ -102,14 +104,26 @@ export function CheckView() {
     return sortMatches([...seen.values()]);
   }, [state, visibleRoutes]);
 
+  const byRoute = state.status === "ok" ? state.byRoute : null;
   const selected = useMemo(() => {
-    if (selectedId == null || state.status !== "ok") return null;
-    for (const r of routes) {
-      const hit = (state.byRoute[r.id] ?? []).find((m) => m.objectid === selectedId);
-      if (hit) return hit;
-    }
-    return null;
-  }, [selectedId, state, routes]);
+    if (selectedId == null || !byRoute) return null;
+    const feature = routes
+      .flatMap((r) => (byRoute[r.id] ?? []).map((m) => ({ feature: m, route: r })))
+      .find((x) => x.feature.objectid === selectedId);
+    return feature ?? null;
+  }, [selectedId, byRoute, routes]);
+
+  // Inspectable evidence: recorded point to the nearest segment of its route.
+  const evidence = useMemo<Evidence | null>(() => {
+    if (!selected) return null;
+    const np = nearestPointOnSegments([selected.feature.lon, selected.feature.lat], selected.route.segments);
+    if (!np) return null;
+    return {
+      point: [selected.feature.lon, selected.feature.lat],
+      target: np.point,
+      label: `${Math.round(np.distanceM)} m`,
+    };
+  }, [selected]);
 
   const points = useMemo(
     () =>
@@ -278,7 +292,7 @@ export function CheckView() {
 
         <div className="mt-6 grid gap-6 lg:grid-cols-[1.6fr_1fr]">
           <section aria-label="Map" className="min-w-0">
-            <GlMap
+            <MapSurface
               ariaLabel="Route map with recorded mine features"
               className="h-[62vh] min-h-[420px] lg:h-[calc(100vh-18rem)]"
               basemap={basemap}
@@ -292,6 +306,7 @@ export function CheckView() {
               fitBounds={fitBounds}
               flyTo={flyTo}
               flyKey={flyKey}
+              evidence={evidence}
             />
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
               <TierLegend />
@@ -366,7 +381,7 @@ export function CheckView() {
                     ))}
                 </div>
 
-                {selected && <FeatureDetail feature={selected} satelliteOn={basemap === "satellite"} />}
+                {selected && <FeatureDetail feature={selected.feature} satelliteOn={basemap === "satellite"} />}
               </>
             )}
             {state.status === "idle" && <LoadingBlock />}
@@ -376,3 +391,6 @@ export function CheckView() {
     </div>
   );
 }
+
+
+

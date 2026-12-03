@@ -12,7 +12,7 @@ export interface RouteSummary {
   text: string;
 }
 
-export const NO_FEATURES_TEXT = "No recorded mine features within 50 m of this route in the USGS dataset.";
+export const NO_FEATURES_TEXT = "0 records within 50 m in the USGS dataset. This does not mean there are no mines.";
 
 const round2 = (n: number): number => Math.round(n * 100) / 100;
 
@@ -37,3 +37,4 @@ export function summarizeRoute(route: RouteLike & { name: string }, matches: Mat
   }
   return { routeName: route.name, lengthKm, total: matches.length, counts, nearestTier1M, text };
 }
+

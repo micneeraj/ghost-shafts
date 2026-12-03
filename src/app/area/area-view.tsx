@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { GlMap, type Basemap } from "@/components/map/gl-map";
+import { MapSurface, type Basemap } from "@/components/map/map-surface";
 import { ErrorBlock, LoadingBlock } from "@/components/ui-states";
 import { TierLegend } from "@/components/tier";
 import { Card } from "@/components/ui/card";
@@ -236,7 +236,7 @@ export function AreaView() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.1fr_1fr]">
         <div>
-          <GlMap
+          <MapSurface
             ariaLabel="Area scan map of official trails and recorded mine features"
             className="h-[460px]"
             basemap={basemap}
@@ -332,3 +332,4 @@ function tierOf(t: string): Tier {
   if (s.includes("prospect pit")) return 3;
   return 4;
 }
+

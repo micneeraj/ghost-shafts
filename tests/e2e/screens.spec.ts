@@ -50,14 +50,14 @@ test("six screens with the Central City demo", async ({ page }) => {
   await expect(page.getByText(/Alternative 1 · /).first()).toBeVisible({ timeout: 90_000 });
   await expect(page.getByText(/Starts 0 m and finishes 0 m/).first()).toBeVisible();
   await expect(
-    page.getByText("No recorded mine features within 50 m of this route in the USGS dataset.").nth(1),
+    page.getByText("0 records within 50 m in the USGS dataset. This does not mean there are no mines.").first(),
   ).toBeVisible();
   await page.screenshot({ path: shot("09-safer-alternative.png") });
 
   // Zero result is shown as a result on Route B
   await page.getByRole("tab", { name: "Route B" }).click();
   await expect(
-    page.getByText("No recorded mine features within 50 m of this route in the USGS dataset.").first(),
+    page.getByText("0 records within 50 m in the USGS dataset. This does not mean there are no mines.").first(),
   ).toBeVisible();
 
   // Satellite toggle with honest label
@@ -74,11 +74,13 @@ test("six screens with the Central City demo", async ({ page }) => {
 
   // 3. Compare
   await page.goto("/compare");
-  await expect(page.getByText("Same start & finish").first()).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText("Same start and finish.").first()).toBeVisible({ timeout: 60_000 });
   await expect(
-    page.getByText("Route A · Fast Money + Hard Money: 1 recorded mine shaft 4 m from the trail."),
+    page.getByText("The shorter ride passes 4 m from a Mine Shaft recorded on the USGS Central City 1972 map.").first(),
   ).toBeVisible();
-  await expect(page.getByText("Route B · Easy Money: none.")).toBeVisible();
+  await expect(page.getByText("1.85 km · 1 recorded shaft")).toBeVisible();
+  await expect(page.getByText("4 m from the route · Central City 1972 (1:24000) · condition today unknown")).toBeVisible();
+  await expect(page.getByText("2.96 km · 0 recorded features")).toBeVisible();
   await page.screenshot({ path: shot("04-compare.png"), fullPage: true });
 
   // 4. Area scan (Central City preset)
@@ -98,7 +100,7 @@ test("six screens with the Central City demo", async ({ page }) => {
   fresh.on("pageerror", (e) => errors.push("report pageerror: " + e.message));
   await fresh.goto(link);
   await expect(fresh.getByRole("heading", { name: /Shareable report|Route A/ }).first()).toBeVisible();
-  await expect(fresh.getByText("Built by Neeraj Kumar")).toBeVisible();
+  await expect(fresh.getByText("Built by Neeraj Kumar").first()).toBeVisible();
   await expect(
     fresh.locator("ol").getByText("The USGS Central City 1972 map records a Mine Shaft 4 m from this route."),
   ).toBeVisible({ timeout: 60_000 });

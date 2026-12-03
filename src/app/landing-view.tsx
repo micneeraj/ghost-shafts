@@ -26,7 +26,7 @@ export function LandingView() {
     setError(null);
     try {
       setRoutes(await loadDemoRoutes());
-      router.push("/check");
+      router.push("/compare");
     } catch (e) {
       setError(e instanceof Error ? e.message : "The demo could not be loaded.");
       setBusy(false);
@@ -68,7 +68,7 @@ export function LandingView() {
             </motion.p>
             <motion.div {...fade(0.24)} className="mt-8 flex flex-wrap items-center gap-3">
               <Button size="lg" onClick={tryDemo} disabled={busy} className="h-11 px-5 text-base">
-                {busy ? "Loading demo…" : "Try the Central City demo"}
+                {busy ? "Loading demo…" : "Compare the Central City routes"}
               </Button>
               <a
                 href="/method"
@@ -174,3 +174,4 @@ export function LandingView() {
     </div>
   );
 }
+

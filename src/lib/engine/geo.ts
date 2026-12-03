@@ -18,6 +18,40 @@ export function pointToSegmentsMeters(point: [number, number], segments: TrackSe
   return best;
 }
 
+export interface NearestPoint {
+  /** The closest point on the winning segment, [lon, lat]. */
+  point: [number, number];
+  /** Distance in metres from the query point to `point`. */
+  distanceM: number;
+  /** Index of the winning segment. */
+  segmentIndex: number;
+}
+
+/**
+ * The nearest point on any segment to `point`, with the point itself.
+ * Distances agree with `pointToSegmentsMeters` within 0.01 m. Returns null
+ * when no segment has at least two coordinates.
+ */
+export function nearestPointOnSegments(
+  point: [number, number],
+  segments: TrackSegment[],
+): NearestPoint | null {
+  let best: NearestPoint | null = null;
+  for (let i = 0; i < segments.length; i++) {
+    const seg = segments[i];
+    if (seg.coords.length < 2) continue;
+    const np = turf.nearestPointOnLine(turf.lineString(seg.coords), turf.point(point), {
+      units: "meters",
+    });
+    const c = np.geometry.coordinates;
+    const d = np.properties.dist as number;
+    if (!best || d < best.distanceM) {
+      best = { point: [c[0], c[1]], distanceM: d, segmentIndex: i };
+    }
+  }
+  return best;
+}
+
 /** Geodesic length of one segment in metres (never includes gaps between segments). */
 export function segmentLengthMeters(seg: TrackSegment): number {
   if (seg.coords.length < 2) return 0;
