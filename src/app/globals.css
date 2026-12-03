@@ -31,6 +31,8 @@
   --route-b: #8fb4ff; /* cool blue */
   --route-c: #c79bff;
   --route-d: #f2a0c8;
+  --evidence-gold: #d8ad50; /* Route A on the evidence section */
+  --evidence-teal: #8eb5b2; /* Route B on the evidence section */
 }
 
 @theme inline {

@@ -27,21 +27,23 @@ export async function runJourney(browser: Browser, opts: { noWebGL: boolean; sho
 
   // 1. Landing -> Compare with the Central City demo.
   await page.goto("/");
-  await page.getByRole("button", { name: "Compare the Central City routes" }).click();
+  await page.getByRole("button", { name: "Explore Two Real Trails →" }).click();
   await page.waitForURL(/\/compare/, { timeout: 60_000 });
   await expect(page.getByTestId("headline")).toContainText("Same start and finish.", { timeout: 60_000 });
   await expect(page.getByTestId("headline")).toContainText(
     "passes 4 m from a Mine Shaft recorded on the USGS Central City 1972 map",
   );
 
-  // Map surface matches the mode under test.
+  // Map surface matches the mode under test. Scoped to the compare map: the landing page's
+  // evidence map stays mounted (hidden) after navigation and must not be counted here.
+  const compareMap = page.getByRole("region", { name: "Shared map of both routes" });
   if (opts.noWebGL) {
-    await expect(page.getByTestId("svg-map")).toBeVisible({ timeout: 30_000 });
-    await expect(page.locator("canvas")).toHaveCount(0);
+    await expect(compareMap.getByTestId("svg-map")).toBeVisible({ timeout: 30_000 });
+    await expect(compareMap.locator("canvas")).toHaveCount(0);
     await page.waitForTimeout(1000);
     await page.screenshot({ path: path.join(SHOTS, `${opts.shotPrefix}-compare.png`), fullPage: true });
   } else {
-    await expect(page.getByTestId("svg-map")).toHaveCount(0);
+    await expect(compareMap.getByTestId("svg-map")).toHaveCount(0);
   }
 
   // 2. Click the recorded shaft: evidence line and 4 m label appear.

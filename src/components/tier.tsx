@@ -20,7 +20,7 @@ export function TierDot({ tier, className = "" }: { tier: Tier; className?: stri
 
 export function TierLegend() {
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted-foreground" aria-label="Severity legend">
+    <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted-foreground" aria-label="Feature classification legend">
       {([1, 2, 3, 4] as Tier[]).map((t) => (
         <li key={t} className="flex items-center gap-1.5">
           <TierDot tier={t} />

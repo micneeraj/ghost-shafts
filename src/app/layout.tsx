@@ -25,7 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <RoutesProvider>
           <SiteHeader />
           <main className="flex-1">{children}</main>
-          <footer className="site-footer border-t border-border/70 mt-16">
+          <footer className="site-footer border-t border-border/70">
             <div className="mx-auto max-w-6xl px-5 py-8 text-sm text-muted-foreground flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="font-display text-base text-foreground">Built by Neeraj Kumar</p>
               <p className="max-w-xl leading-relaxed">

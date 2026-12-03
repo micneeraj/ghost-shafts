@@ -81,7 +81,7 @@ export default function Page() {
         </Card>
 
         <Card className="p-6">
-          <h2 className="font-display text-xl">Severity tiers</h2>
+          <h2 className="font-display text-xl">Feature classification</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             Tier 1: shafts (including air and vertical shafts). Tier 2: adits. Tier 3: prospect pits. Tier 4: everything
             else, such as quarries, dumps and tailings. Ranking orders by tier, then by distance. It describes how the

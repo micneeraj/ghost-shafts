@@ -7,6 +7,7 @@ import { useRoutes } from "@/components/providers/routes-provider";
 import { Button } from "@/components/ui/button";
 import { loadDemoRoutes } from "@/lib/client/demo";
 import { readGpxFiles, MAX_FILE_BYTES } from "@/lib/client/upload";
+import { CentralCityEvidence } from "@/components/evidence/central-city-evidence";
 
 const fade = (d: number) => ({
   initial: { opacity: 0, y: 14 },
@@ -53,18 +54,18 @@ export function LandingView() {
       {/* Hero */}
       <section className="relative overflow-hidden">
         <div className="ghost-texture pointer-events-none absolute inset-0" aria-hidden="true" />
-        <div className="relative mx-auto grid max-w-6xl gap-10 px-5 pb-16 pt-16 md:grid-cols-[1.15fr_1fr] md:items-center md:min-h-[85svh] md:pt-24">
+        <div className="relative mx-auto grid max-w-6xl gap-10 px-5 pb-12 pt-10 md:grid-cols-[1.15fr_1fr] md:items-center md:pt-16">
           <div>
             <motion.h1 {...fade(0.08)} className="font-display text-5xl leading-[1.02] sm:text-6xl">
               Old maps remember what trails forget.
             </motion.h1>
             <motion.p {...fade(0.16)} className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground">
-              Upload a GPX route and see every USGS-recorded mine feature within 50 m, with the 1886–2006 map it came
+              Upload a GPX route and see every USGS-recorded mine feature within 50&nbsp;m, with the 1886–2006 map it came
               from.
             </motion.p>
             <motion.div {...fade(0.24)} className="mt-8 flex flex-wrap items-center gap-3">
               <Button size="lg" onClick={tryDemo} disabled={busy} className="h-11 px-5 text-base">
-                {busy ? "Loading demo…" : "Compare the Central City routes"}
+                {busy ? "Loading demo…" : "Explore Two Real Trails →"}
               </Button>
               <a
                 href="#upload"
@@ -73,6 +74,9 @@ export function LandingView() {
                 Upload a GPX route
               </a>
             </motion.div>
+            <motion.p {...fade(0.3)} className="mt-4 text-sm text-muted-foreground">
+              Same start. Same destination. Different historical records.
+            </motion.p>
           </div>
 
           <motion.div {...fade(0.2)} id="upload" className="flex flex-col gap-4">
@@ -88,7 +92,7 @@ export function LandingView() {
                 setDragOver(false);
                 handleFiles(e.dataTransfer.files);
               }}
-              className={`group flex min-h-[280px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring ${dragOver ? "border-accent bg-accent/10" : "border-border bg-card/60 hover:border-foreground/30"}`}
+              className={`group flex min-h-[210px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring ${dragOver ? "border-accent bg-accent/10" : "border-border bg-card/60 hover:border-foreground/30"}`}
             >
               <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true" className="mb-4">
                 <circle
@@ -136,34 +140,32 @@ export function LandingView() {
         </div>
       </section>
 
-      {/* How it reads */}
+      <CentralCityEvidence onOpen={tryDemo} busy={busy} />
+
+      {/* Method cards */}
       <section className="mx-auto max-w-6xl px-5 pb-16">
         <div className="grid gap-4 md:grid-cols-3">
           {[
             [
-              "1 · Match",
-              "Every recorded point from the USGS Mine Symbols layer within 50 m of any part of your route is listed.",
+              "01 — Match",
+              "Find USGS-recorded mine features within 50 m of any part of your route.",
             ],
             [
-              "2 · Trace",
-              "Each record shows its type, distance, the historical map it was digitized from, and a link to the USGS source record.",
+              "02 — Trace",
+              "Trace each recorded feature to its historical map, recorded distance and original USGS source.",
             ],
             [
-              "3 · Read it honestly",
-              "A recorded point is a map symbol from 1886–2006. Its condition today is unknown. Zero results are shown as zero.",
+              "03 — Understand the Limits",
+              "Historical map symbols do not establish present-day conditions. Zero records does not establish safety.",
             ],
           ].map(([t, d]) => (
-            <div key={t} className="rounded-xl border border-border bg-card/70 p-5">
+            <div key={t} className="rounded-xl border border-border bg-card/70 p-6">
               <p className="font-display text-lg">{t}</p>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{d}</p>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{d}</p>
             </div>
           ))}
         </div>
-        <p className="mt-6 max-w-xl text-sm text-muted-foreground">
-          The demo loads two real routes from Central City, Colorado. Route A follows the Fast Money and Hard Money
-          trails and has one recorded mine shaft within 50 m. Route B follows the Easy Money trail and has none.
-        </p>
-        <p className="mt-3 text-sm">
+        <p className="mt-4 text-sm">
           <a
             href="/method"
             className="text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground"

@@ -31,7 +31,7 @@ export function SiteHeader() {
             />
             <circle cx="13" cy="13" r="4" fill="#f5b841" />
           </svg>
-          <span className="font-display text-lg font-bold tracking-tight">Ghost Shafts</span>
+          <span className="font-display text-lg font-bold tracking-tight whitespace-nowrap">Ghost Shafts</span>
         </Link>
         <nav aria-label="Main" className="flex gap-1 overflow-x-auto text-sm">
           {NAV.map((item) => {
@@ -41,7 +41,7 @@ export function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className="relative whitespace-nowrap rounded-md px-3 py-1.5 text-muted-foreground transition-colors hover:text-foreground"
+                className="relative whitespace-nowrap rounded-md px-2 py-1.5 text-muted-foreground transition-colors hover:text-foreground sm:px-3"
               >
                 {active && (
                   <motion.span
