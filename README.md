@@ -43,7 +43,7 @@ All USGS calls go through the app’s own API routes (`/api/mines`, `/api/trails
 
 ## Built with Kiro
 
-The core app (engine, USGS proxies, six screens, tests) was built before Kiro was used. Everything below was done with Kiro.
+I used Kiro to implement trail-crossing logic, improve the judge workflow, and add regression coverage, guided by steering docs, agent hooks, and a custom USGS MCP server.
 
 **Written in Kiro format and then loaded and used in Kiro:**
 
@@ -52,12 +52,14 @@ The core app (engine, USGS proxies, six screens, tests) was built before Kiro wa
 - **Hooks** (`.kiro/hooks/`): `engine-tests-on-save` (runs the test suite when engine code or tests change), `wording-on-save` (runs `npm run check:wording` when UI text changes), and `refresh-fixtures` (manual; runs `npm run fixtures` and shows the change in counts).
 - **MCP server** (`mcp/usgs-mcp/`, registered in `.kiro/settings/mcp.json`): tools `query_mines`, `query_trails` (layers 37 and 35), `get_source_record`, `match_route`, and `scan_area`. `scripts/mcp-verify.mts` starts it over stdio and re-checks the Central City acceptance numbers; results are in `docs/kiro-mcp-check.md`.
 
-**Bug caught by property testing (Kiro, trail-crossings work):** the splitter collapsed consecutive GPS vertices about 0.14 m apart through a 0.5 m "duplicate boundary" tolerance. The fix makes boundary matches exact-equality only. The guard is the reconstruction property test in `tests/alternatives/trail-crossings.test.ts`, which fails on real Central City data when the old tolerance is put back. Details are in `TEST_REPORT.md`.
+**Bug caught by property testing (Kiro, trail-crossings work):** the splitter collapsed consecutive Route B GPS vertices 0.1402 m apart through a 0.5 m "duplicate boundary" tolerance. The fix makes boundary matches exact-equality only. The guard is the reconstruction property test in `tests/alternatives/trail-crossings.test.ts`, which fails on real Central City data when the old tolerance is put back. Details are in `TEST_REPORT.md`.
 
 **Planned, implemented, and verified in Kiro:**
 
 - **Spec: Trail crossings** (`.kiro/specs/trail-crossings/`): the trail graph only connected trails at shared endpoints, so Safer Alternative missed routes where trails cross mid-segment. The spec (EARS requirements, design, tasks) and the whole implementation are Kiro work: `src/lib/engine/split-at-intersections.ts` finds true line intersections with turf `lineIntersect`, snaps within 1 m, and splits trail paths; `buildTrailGraph` rebuilds the graph from the pieces with risk recomputed per edge. Property tests with fast-check (length preserved ±0.5 m, endpoints stay nodes, old routes stay reachable) plus acceptance on the real demo GPX pair are in `tests/alternatives/trail-crossings.test.ts`. The implementation was verified against live USGS data through the usgs-mcp tools (`scripts/verify-trail-crossings.mts`, results in `docs/trail-crossings-verification.md`): Route A still 1 shaft (objectid 202224, ~4 m), Route B 0, area 13 of 14 trails, and the Easy Money alternative unchanged. The Central City trails turn out to have no mid-segment crossings (all 29 junctions are shared endpoints), so no new alternative appears there; the splitter is proven on the real GPX pair. The engine test hooks ran on every save during the work.
 - The judge-journey spec (requirements, design, tasks) and most of its implementation were done in Kiro; the Kiro free-tier credits ran out before the final lint fixes and end-to-end tests, which were completed outside Kiro.
+
+_Timeline: I built the initial prototype during the Kiroween submission period. The final lint fixes and end-to-end tests were completed outside Kiro._
 
 ## Run it locally
 
